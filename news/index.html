@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future.callr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2-9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,15 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.2" id="version-102">Version 1.0.2<a class="anchor" aria-label="anchor" href="#version-102"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="version-development-version">Version (development version)<a class="anchor" aria-label="anchor" href="#version-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li><p><code><a href="https://future.futureverse.org/reference/result.html" class="external-link">result()</a></code> on a canceled and interrupted <code>callr</code> future signaled a <code>FutureInterruptError</code> instead of a <code>FutureCanceledError</code>.</p></li>
+<li><p>When a <code>callr</code> future failed with a <code>FutureLaunchError</code> (e.g. failing to attach a missing package) or an <code>UnexpectedFutureResultError</code>, its state was left as <code>"running"</code> instead of <code>"failed"</code>.</p></li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.2" id="version-102">Version 1.0.2<a class="anchor" aria-label="anchor" href="#version-102"></a></h2><p class="text-muted">CRAN release: 2026-11-22</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-0-2">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-2"></a></h3>
 <ul><li><p><code><a href="https://future.futureverse.org/reference/FutureBackend-class.html" class="external-link">listFutures()</a></code> did not list the active futures of the backend.</p></li>

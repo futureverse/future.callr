@@ -2,6 +2,9 @@
 
 ## Bug Fixes
 
+ * `result()` on a canceled and interrupted `callr` future signaled a
+   `FutureInterruptError` instead of a `FutureCanceledError`.
+
  * When a `callr` future failed with a `FutureLaunchError` (e.g.
    failing to attach a missing package) or an
    `UnexpectedFutureResultError`, its state was left as `"running"`

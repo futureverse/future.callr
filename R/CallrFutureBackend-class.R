@@ -359,7 +359,7 @@ result.CallrFuture <- function(future, ...) {
 
 
 #' @importFrom utils tail
-#' @importFrom future FutureError FutureWarning FutureInterruptError
+#' @importFrom future FutureCanceledError FutureError FutureWarning FutureInterruptError
 await <- function(future, ...) {
   backend <- future[["backend"]]
   timeout <- backend[["timeout"]]
@@ -498,7 +498,11 @@ await <- function(future, ...) {
     msg <- sprintf("Future (%s) of class %s %s, while running on localhost (pid %d; exit code %d)", label, class(future)[1], event, pid, exit_code)
     if (!is.null(port_mortem)) msg <- sprintf("%s. %s", msg, port_mortem)
     if (debug) mdebug(msg)
-    result <- FutureInterruptError(msg, future = future)
+    if (state %in% "canceled") {
+      result <- FutureCanceledError(msg, future = future)
+    } else {
+      result <- FutureInterruptError(msg, future = future)
+    }
     future[["result"]] <- result
     if (debug) mdebug_pop()
     stop(result)

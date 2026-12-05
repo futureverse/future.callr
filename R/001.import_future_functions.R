@@ -5,6 +5,7 @@ signalEarly <- import_future("signalEarly")
 evalFuture <- import_future("evalFuture")
 getFutureData <- import_future("getFutureData")
 getFutureBackendConfigs <- import_future("getFutureBackendConfigs")
+waitForWorker <- import_future("waitForWorker")
 sQuoteLabel <- import_future("sQuoteLabel")
 immediateConditionsPath <- import_future("immediateConditionsPath")
 fileImmediateConditionHandler <- import_future("fileImmediateConditionHandler")
@@ -43,11 +44,6 @@ FutureRegistry <- NULL
 import_future_functions <- function() {
   .debug <<- import_future(".debug", mode = "environment")
   FutureRegistry <<- import_future("FutureRegistry")
-
-  ## Use future:::waitForWorker(), if available, otherwise our local copy.
-  ## This is done when the package is loaded, so that the one in the
-  ## installed version of 'future' is used
-  waitForWorker <<- import_future("waitForWorker", default = waitForWorker)
 
   ## The generic is a private function in 'future', so the S3method()
   ## entry in NAMESPACE is not enough to register the method

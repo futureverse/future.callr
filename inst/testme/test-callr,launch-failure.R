@@ -1,5 +1,4 @@
 library(future)
-library(listenv)
 
 options(future.debug = FALSE)
 

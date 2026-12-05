@@ -3,7 +3,6 @@
 #' @tags callr
 library(future)
 library(future.callr)
-library(listenv)
 
 # Run this test with debug on mostly to increase test coverage
 options(future.debug = TRUE)
@@ -80,33 +79,35 @@ if (requireNamespace("future.apply", quietly = TRUE)) {
   }
   
   
-  message("- future_lapply(x, FUN = listenv::listenv, ...) ...")
-  
-  x <- list()
-  
-  y <- listenv()
-  y$A <- 3L
-  x$a <- y
-  
-  y <- listenv()
-  y$A <- 3L
-  y$B <- c("hello", b = 1:100)
-  x$b <- y
-  
-  print(x)
-  
-  y0 <- lapply(x, FUN = listenv::mapping)
-  str(list(y0 = y0))
-  
-  for (strategy in strategies) {
-    mdebugf("- plan('%s') ...", strategy)
-    plan(strategy)
-    stopifnot(nbrOfWorkers() < Inf)
-  
-    for (scheduling in list(FALSE, TRUE)) {
-      y <- future_lapply(x, FUN = listenv::mapping, future.scheduling = scheduling)
-      str(list(y = y))
-      stopifnot(identical(y, y0))
+  if (requireNamespace("listenv", quietly = TRUE)) {
+    message("- future_lapply(x, FUN = listenv::listenv, ...) ...")
+    
+    x <- list()
+    
+    y <- listenv::listenv()
+    y$A <- 3L
+    x$a <- y
+    
+    y <- listenv::listenv()
+    y$A <- 3L
+    y$B <- c("hello", b = 1:100)
+    x$b <- y
+    
+    print(x)
+    
+    y0 <- lapply(x, FUN = listenv::mapping)
+    str(list(y0 = y0))
+    
+    for (strategy in strategies) {
+      mdebugf("- plan('%s') ...", strategy)
+      plan(strategy)
+      stopifnot(nbrOfWorkers() < Inf)
+    
+      for (scheduling in list(FALSE, TRUE)) {
+        y <- future_lapply(x, FUN = listenv::mapping, future.scheduling = scheduling)
+        str(list(y = y))
+        stopifnot(identical(y, y0))
+      }
     }
   }
   

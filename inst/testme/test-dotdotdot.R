@@ -1,6 +1,5 @@
 library(future)
 library(future.callr)
-library(listenv)
 
 message("*** Global argument '...' in futures ...")
 

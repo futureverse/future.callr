@@ -38,6 +38,7 @@ mstr <- NULL
 
 .debug <- NULL
 FutureRegistry <- NULL
+with_stealth_rng <- NULL
 
 import_future_functions <- function() {
   assertOwner <<- import_future("assertOwner")
@@ -68,6 +69,14 @@ import_future_functions <- function() {
 
   .debug <<- import_future(".debug", mode = "environment")
   FutureRegistry <<- import_future("FutureRegistry")
+
+  ## WORKAROUND: callr::r_bg() -> ... -> processx:::get_id() updates
+  ## the RNG state. This was fixed in processx 3.8.6 (2025-02-21).
+  with_stealth_rng <<- if (packageVersion("processx") >= "3.8.6") {
+    identity
+  } else {
+    import_future("with_stealth_rng")
+  }
 
   ## The generic is a private function in 'future', so the S3method()
   ## entry in NAMESPACE is not enough to register the method

@@ -2,6 +2,10 @@
 
 ## Bug Fixes
 
+ * `callr` futures still relayed `immediateCondition`s live even when
+   immediate relaying was disabled via
+   `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
  * `result()` and `value()` on a `callr` future silently dropped
    `immediateCondition`s (such as **progressr** progression updates)
    that had not already been relayed by a prior `resolved()` call, and

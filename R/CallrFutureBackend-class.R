@@ -207,18 +207,23 @@ nbrOfFreeWorkers.CallrFutureBackend <- function(evaluator = NULL, background = F
 #' @exportS3Method getFutureBackendConfigs CallrFuture
 getFutureBackendConfigs.CallrFuture <- function(future, ..., debug = isTRUE(getOption("future.debug"))) {
   conditionClasses <- future[["conditions"]]
-  if (is.null(conditionClasses)) {
-    capture <- list()
-  } else {
-    path <- immediateConditionsPath(rootPath = tempdir())
-    capture <- list(
-      immediateConditionHandlers = list(
-        immediateCondition = function(cond) {
-          fileImmediateConditionHandler(cond, path = path)
-        }
-      )
-    )
+  if (is.null(conditionClasses)) return(list())
+
+  immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
+  if (is.null(immediateConditionClasses)) {
+    immediateConditionClasses <- "immediateCondition"
+  } else if (length(immediateConditionClasses) == 0L) {
+    return(list())
   }
+
+  path <- immediateConditionsPath(rootPath = tempdir())
+  capture <- list(
+    immediateConditionHandlers = list(
+      immediateCondition = function(cond) {
+        fileImmediateConditionHandler(cond, path = path)
+      }
+    )
+  )
 
   list(
     capture = capture

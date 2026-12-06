@@ -2,6 +2,10 @@
 
 ## Bug Fixes
 
+ * If `callr::r_bg()` threw an error while launching a `callr` future,
+   the failed future remained registered in the backend's worker
+   registry, permanently leaking a worker slot.
+
  * Waiting for a `callr` future to finish passed the polling timeout in
    seconds instead of milliseconds to `processx::process$wait()`,
    causing busy-spinning for the first ~460 iterations and uncapped

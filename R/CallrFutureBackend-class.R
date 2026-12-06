@@ -100,10 +100,6 @@ launchFuture.CallrFutureBackend <- local({
 
     waitForWorker(backend, workers = workers, registry = FutureRegistry, debug = debug)
 
-    ## 2. Allocate future to worker
-    reg <- backend[["reg"]]
-    FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE)
-  
     ## Discard OS-level standard output and standard error.
     ## R-level standard output is already captured and relayed by
     ## future:::evalFuture() via sink(). Passing stdout = "|" or stderr = "|"
@@ -123,18 +119,19 @@ launchFuture.CallrFutureBackend <- local({
       cmdargs <- c(cmdargs, sprintf("--future-label=%s", shQuote(future[["label"]])))
     }
 
-
-    ## Launch
+    ## 2. Launch
     ## WORKAROUND: callr::r_bg() -> ... -> processx:::get_id() updates
     ## the RNG state. This was fixed in processx 3.8.6 (2025-02-21).
     with_stealth_rng({
       future[["process"]] <- r_bg(func, args = r_bg_args, stdout = stdout, stderr = stderr, cmdargs = cmdargs, supervise = supervise)
     })
     if (debug) mdebugf("Launched future (PID=%d)", future[["process"]]$get_pid())
-  
+
     ## 3. Running
     future[["state"]] <- "running"
-  
+    reg <- backend[["reg"]]
+    FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE)
+
     invisible(future)
   } ## run()
 })

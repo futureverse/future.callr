@@ -1,20 +1,22 @@
-## Private functions imported from 'future'
-assertOwner <- import_future("assertOwner")
-discardResultOfCanceledFuture <- import_future("discardResultOfCanceledFuture")
-readImmediateConditions <- import_future("readImmediateConditions")
-signalEarly <- import_future("signalEarly")
-evalFuture <- import_future("evalFuture")
-getFutureData <- import_future("getFutureData")
-getFutureBackendConfigs <- import_future("getFutureBackendConfigs")
-waitForWorker <- import_future("waitForWorker")
-sQuoteLabel <- import_future("sQuoteLabel")
-immediateConditionsPath <- import_future("immediateConditionsPath")
-fileImmediateConditionHandler <- import_future("fileImmediateConditionHandler")
-assert_no_references <- import_future("assert_no_references")
-summarize_size_of_globals <- import_future("summarize_size_of_globals")
-stop_if_not <- import_future("stop_if_not")
-hpaste <- import_future("hpaste")
-commaq <- import_future("commaq")
+## Private functions imported from 'future' at package load time (.onLoad)
+## so that upgrades to 'future' take effect without reinstalling 'future.callr'
+## and stateful closures/environments are shared with 'future'.
+assertOwner <- NULL
+discardResultOfCanceledFuture <- NULL
+readImmediateConditions <- NULL
+signalEarly <- NULL
+evalFuture <- NULL
+getFutureData <- NULL
+getFutureBackendConfigs <- NULL
+waitForWorker <- NULL
+sQuoteLabel <- NULL
+immediateConditionsPath <- NULL
+fileImmediateConditionHandler <- NULL
+assert_no_references <- NULL
+summarize_size_of_globals <- NULL
+stop_if_not <- NULL
+hpaste <- NULL
+commaq <- NULL
 
 ## Debug functions imported from 'future'. Their output is controlled by
 ## argument 'debug', which defaults to R option 'future.debug'. Here, all
@@ -25,24 +27,45 @@ import_future_debug <- function(name) {
   formals(fcn)[["debug"]] <- TRUE
   fcn
 }
-mdebug <- import_future_debug("mdebug")
-mdebugf <- import_future_debug("mdebugf")
-mdebug_push <- import_future_debug("mdebug_push")
-mdebugf_push <- import_future_debug("mdebugf_push")
-mdebug_pop <- import_future_debug("mdebug_pop")
-mdebugf_pop <- import_future_debug("mdebugf_pop")
-mprint <- import_future_debug("mprint")
-mstr <- import_future_debug("mstr")
+mdebug <- NULL
+mdebugf <- NULL
+mdebug_push <- NULL
+mdebugf_push <- NULL
+mdebug_pop <- NULL
+mdebugf_pop <- NULL
+mprint <- NULL
+mstr <- NULL
 
-## An environment must be imported when the package is loaded, otherwise
-## we would get a copy and not share the state with 'future'
 .debug <- NULL
-
-## Same for FutureRegistry(), whose state lives in its closure. It must
-## be shared with 'future', e.g. so that listFutures() sees our futures
 FutureRegistry <- NULL
 
 import_future_functions <- function() {
+  assertOwner <<- import_future("assertOwner")
+  discardResultOfCanceledFuture <<- import_future("discardResultOfCanceledFuture")
+  readImmediateConditions <<- import_future("readImmediateConditions")
+  signalEarly <<- import_future("signalEarly")
+  evalFuture <<- import_future("evalFuture")
+  getFutureData <<- import_future("getFutureData")
+  getFutureBackendConfigs <<- import_future("getFutureBackendConfigs")
+  waitForWorker <<- import_future("waitForWorker")
+  sQuoteLabel <<- import_future("sQuoteLabel")
+  immediateConditionsPath <<- import_future("immediateConditionsPath")
+  fileImmediateConditionHandler <<- import_future("fileImmediateConditionHandler")
+  assert_no_references <<- import_future("assert_no_references")
+  summarize_size_of_globals <<- import_future("summarize_size_of_globals")
+  stop_if_not <<- import_future("stop_if_not")
+  hpaste <<- import_future("hpaste")
+  commaq <<- import_future("commaq")
+
+  mdebug <<- import_future_debug("mdebug")
+  mdebugf <<- import_future_debug("mdebugf")
+  mdebug_push <<- import_future_debug("mdebug_push")
+  mdebugf_push <<- import_future_debug("mdebugf_push")
+  mdebug_pop <<- import_future_debug("mdebug_pop")
+  mdebugf_pop <<- import_future_debug("mdebugf_pop")
+  mprint <<- import_future_debug("mprint")
+  mstr <<- import_future_debug("mstr")
+
   .debug <<- import_future(".debug", mode = "environment")
   FutureRegistry <<- import_future("FutureRegistry")
 

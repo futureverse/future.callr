@@ -46,13 +46,8 @@ CallrFutureBackend <- function(workers = availableCores(), supervise = FALSE, ..
 #' @importFrom future launchFuture
 #' @export
 launchFuture.CallrFutureBackend <- local({
-  ## MEMOIZATION
-  with_stealth_rng <- if (packageVersion("processx") >= "3.8.6") {
-    identity
-  } else {
-    import_future("with_stealth_rng")
-  }
-  
+  ## MEMOIZATION (evaluated at runtime, not package install time)
+  with_stealth_rng <- NULL
   cmdargs <- NULL
 
   function(backend, future, ...) {
@@ -61,8 +56,15 @@ launchFuture.CallrFutureBackend <- local({
       mdebugf_push("launchFuture() for %s ...", class(backend)[1])
       on.exit(mdebugf_pop())
     }
-  
+
     ## Memoization
+    if (is.null(with_stealth_rng)) {
+      with_stealth_rng <<- if (packageVersion("processx") >= "3.8.6") {
+        identity
+      } else {
+        import_future("with_stealth_rng")
+      }
+    }
     if (identical(cmdargs, NULL)) {
       cmdargs <- eval(formals(r_bg)[["cmdargs"]])
     }

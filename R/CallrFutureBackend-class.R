@@ -426,10 +426,14 @@ await <- function(future, ...) {
   if (debug) mdebug_push("callr:::get_result() ...")
   
   for (ii in 4:0) {
+    failed <- FALSE
     result <- tryCatch({
       process$get_result()
-    }, error = identity)
-    if (!inherits(result, "error")) break
+    }, error = function(ex) {
+      failed <<- TRUE
+      ex
+    })
+    if (!failed) break
     if (ii > 0L) {
       if (debug) mdebug("process$get_result() failed; will retry after 0.1s")
       Sys.sleep(0.1)

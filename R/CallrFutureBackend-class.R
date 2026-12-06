@@ -357,7 +357,6 @@ result.CallrFuture <- function(future, ...) {
 }
 
 
-#' @importFrom utils tail
 #' @importFrom future FutureCanceledError FutureError FutureWarning FutureInterruptError
 await <- function(future, ...) {
   backend <- future[["backend"]]
@@ -618,7 +617,6 @@ post_mortem_failure <- function(reason, future) {
 
 
 #' @importFrom future interruptFuture
-#' @importFrom parallelly killNode
 #' @export
 interruptFuture.CallrFutureBackend <- function(backend, future, ...) {
   debug <- isTRUE(getOption("future.debug"))
@@ -667,7 +665,6 @@ interruptFuture.CallrFutureBackend <- function(backend, future, ...) {
 #' and relayed as usual.
 #'
 #' @importFrom parallelly availableCores
-#' @importFrom future future
 #' @export
 callr <- function(..., workers = availableCores(), supervise = FALSE, envir = parent.frame()) {
   stop("INTERNAL ERROR: The future.callr::callr() must never be called directly")

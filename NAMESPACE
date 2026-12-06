@@ -20,7 +20,6 @@ importFrom(future,
   FutureWarning,
   UnexpectedFutureResultError,
   cancel,
-  future,
   interruptFuture,
   launchFuture,
   nbrOfFreeWorkers,
@@ -30,12 +29,8 @@ importFrom(future,
   run,
   stopWorkers
 )
-importFrom(parallelly,
-  availableCores,
-  killNode
-)
+importFrom(parallelly,availableCores)
 importFrom(utils,
   capture.output,
-  packageVersion,
-  tail
+  packageVersion
 )

@@ -2,6 +2,11 @@
 
 ## Bug Fixes
 
+ * `result()` and `value()` on a `callr` future silently dropped
+   `immediateCondition`s (such as **progressr** progression updates)
+   that had not already been relayed by a prior `resolved()` call, and
+   did not record them in `result(f)$conditions`.
+
  * `result()` on a canceled and interrupted `callr` future signaled a
    `FutureInterruptError` instead of a `FutureCanceledError`.
 

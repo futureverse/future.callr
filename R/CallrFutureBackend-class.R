@@ -335,12 +335,6 @@ result.CallrFuture <- function(future, ...) {
 
   result <- await(future, cleanup = FALSE)
 
-  ## Collect and relay immediateCondition if they exists
-  conditions <- readImmediateConditions()
-  ## Record conditions as signaled
-  signaled <- c(future[[".signaledConditions"]], conditions)
-  future[[".signaledConditions"]] <- signaled
-
   if (!inherits(result, "FutureResult")) {
     if (inherits(result, "FutureLaunchError")) {
     } else {
@@ -350,6 +344,14 @@ result.CallrFuture <- function(future, ...) {
       stop(ex)
     }
   }
+
+  ## Collect and relay immediateCondition if they exist
+  conditions <- readImmediateConditions(signal = TRUE)
+  ## Record conditions as signaled
+  signaled <- c(future[[".signaledConditions"]], conditions)
+  future[[".signaledConditions"]] <- signaled
+  result[["conditions"]] <- c(result[["conditions"]], signaled)
+  signaled <- NULL
 
   future[["result"]] <- result
   future[["state"]] <- "finished"

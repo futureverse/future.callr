@@ -276,8 +276,10 @@ resolved.CallrFuture <- function(x, .signalEarly = TRUE, ...) {
     alive <- NA
     if (debug) {
       mdebugf_push("Querying process ...")
-      mdebugf("Process is alive: %s", alive)
-      on.exit(mdebug_pop())
+      on.exit({
+        mdebugf("Process is alive: %s", alive)
+        mdebug_pop()
+      })
     }
     if (inherits(process, "r_process")) {
       alive <- process$is_alive()

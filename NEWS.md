@@ -2,6 +2,12 @@
 
 ## Bug Fixes
 
+ * A `callr` future could deadlock indefinitely if code in the worker
+   (e.g. `system()`, `system2()`, or compiled C/C++/Fortran code) wrote
+   more than the OS pipe buffer (~64 KiB on Linux, 4 KiB on Windows) to
+   OS-level standard output, because `callr::r_bg()` was launched with
+   an unread `stdout = "|"` pipe.
+
  * `result()` on a canceled `callr` future whose worker still produced
    a `FutureResult` (e.g. `cancel(f, interrupt = FALSE)` or after
    already collecting the result) returned the `FutureResult` instead

@@ -77,12 +77,6 @@ launchFuture.CallrFutureBackend <- local({
     ## also the one that evaluates/resolves/queries it.
     assertOwner(future)
   
-    ## Temporarily disable callr output?
-    ## (i.e. messages and progress bars)
-  
-    ## Get future expression
-    stdout <- if (isTRUE(future[["stdout"]])) TRUE else NA
-  
     ## Get globals
     globals <- future[["globals"]]
     
@@ -110,15 +104,15 @@ launchFuture.CallrFutureBackend <- local({
     reg <- backend[["reg"]]
     FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE)
   
-    ## Discard standard output? (as soon as possible)
-    stdout <- if (isTRUE(stdout)) "|" else NULL
-
-    ## Discard standard error
-    ## WORKAROUND: https://github.com/HenrikBengtsson/future.callr/issues/14
-    ## For unknown reasons, process$is_alive() will always return TRUE if
-    ## we capture stderr, which means that await() will never return.
-    ## Since we don't capture and relay stderr in other backends, it's safe
-    ## to discard all standard error output. /HB 2021-04-05
+    ## Discard OS-level standard output and standard error.
+    ## R-level standard output is already captured and relayed by
+    ## future:::evalFuture() via sink(). Passing stdout = "|" or stderr = "|"
+    ## to callr::r_bg() creates an unread processx pipe that deadlocks the
+    ## worker (process$is_alive() stays TRUE forever) if the child writes
+    ## more than the OS pipe buffer (~64 KiB on Linux, 4 KiB on Windows)
+    ## to OS stdout/stderr (e.g. via system(), system2(), or C/Fortran code).
+    ## See https://github.com/HenrikBengtsson/future.callr/issues/14.
+    stdout <- NULL
     stderr <- NULL
 
     ## Add future label to process call?

@@ -46,7 +46,7 @@ CallrFutureBackend <- function(workers = availableCores(), supervise = FALSE, ..
 #' @importFrom future launchFuture
 #' @export
 launchFuture.CallrFutureBackend <- local({
-  cmdargs <- NULL
+  default_cmdargs <- NULL
 
   function(backend, future, ...) {
     debug <- isTRUE(getOption("future.debug"))
@@ -56,9 +56,10 @@ launchFuture.CallrFutureBackend <- local({
     }
 
     ## Memoization
-    if (identical(cmdargs, NULL)) {
-      cmdargs <- eval(formals(r_bg)[["cmdargs"]])
+    if (is.null(default_cmdargs)) {
+      default_cmdargs <<- eval(formals(r_bg)[["cmdargs"]])
     }
+    cmdargs <- default_cmdargs
 
     if (future[["state"]] != "created") {
       label <- sQuoteLabel(future)
@@ -329,6 +330,7 @@ result.CallrFuture <- function(future, ...) {
 
   if (!inherits(result, "FutureResult")) {
     if (inherits(result, "FutureLaunchError")) {
+      ## Should not happen
     } else {
       ex <- UnexpectedFutureResultError(future)
       future[["result"]] <- ex

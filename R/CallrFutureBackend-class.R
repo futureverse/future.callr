@@ -440,7 +440,10 @@ await <- function(future, ...) {
     }
   }
 
-  if (debug) mdebug_pop()
+  if (debug) {
+    mdebugf("Done after %d attempts", 5L - ii)
+    mdebug_pop()
+  }
 
   ## Failed?
   if (inherits(result, "error")) {
@@ -511,8 +514,6 @@ await <- function(future, ...) {
   }
   
   if (debug) {
-    mdebugf("Done after %d attempts", ii)
-    mdebugf_pop()
     mdebug("Results:")
     mstr(result)
   }

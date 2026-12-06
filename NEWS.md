@@ -2,6 +2,11 @@
 
 ## Bug Fixes
 
+ * Waiting for a `callr` future to finish passed the polling timeout in
+   seconds instead of milliseconds to `processx::process$wait()`,
+   causing busy-spinning for the first ~460 iterations and uncapped
+   timeout overshoots on long waits.
+
  * A `callr` future could deadlock indefinitely if code in the worker
    (e.g. `system()`, `system2()`, or compiled C/C++/Fortran code) wrote
    more than the OS pipe buffer (~64 KiB on Linux, 4 KiB on Windows) to

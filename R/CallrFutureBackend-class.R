@@ -372,6 +372,7 @@ await <- function(future, ...) {
   alpha <- backend[["alpha"]]
 
   stop_if_not(is.finite(timeout), timeout >= 0)
+  stop_if_not(is.finite(delta), delta > 0)
   stop_if_not(is.finite(alpha), alpha > 0)
   
   debug <- isTRUE(getOption("future.debug"))
@@ -393,17 +394,19 @@ await <- function(future, ...) {
   ## Sleep function - increases geometrically as a function of iterations
   sleep_fcn <- function(i) delta * alpha ^ (i - 1)
 
-  ## Poll process
+  ## Poll process (process$wait() takes timeout in integer milliseconds)
   t_timeout <- Sys.time() + timeout
   ii <- 1L
   while (process$is_alive()) {
     ## Timed out?
-    if (Sys.time() > t_timeout) break
-    timeout_ii <- sleep_fcn(ii)
+    remaining <- as.numeric(difftime(t_timeout, Sys.time(), units = "secs"))
+    if (remaining <= 0) break
+    timeout_ii <- min(sleep_fcn(ii), remaining)
+    timeout_ms <- as.integer(min(ceiling(timeout_ii * 1000), .Machine$integer.max))
     if (debug && ii %% 100 == 0) {
-      mdebugf("iteration %d: callr::wait(timeout = %g)", ii, timeout_ii)
+      mdebugf("iteration %d: callr::wait(timeout = %d ms)", ii, timeout_ms)
     }
-    res <- process$wait(timeout = timeout_ii)
+    res <- process$wait(timeout = timeout_ms)
     ii <- ii + 1L
   }
 

@@ -330,6 +330,7 @@ result.CallrFuture <- function(future, ...) {
   
   result <- future[["result"]]
   if (!is.null(result)) {
+    result <- discardResultOfCanceledFuture(future, result)
     if (inherits(result, "FutureError")) stop(result)
     return(result)
   }
@@ -357,6 +358,9 @@ result.CallrFuture <- function(future, ...) {
   future[[".signaledConditions"]] <- signaled
   result[["conditions"]] <- c(result[["conditions"]], signaled)
   signaled <- NULL
+
+  result <- discardResultOfCanceledFuture(future, result)
+  if (inherits(result, "FutureError")) stop(result)
 
   future[["result"]] <- result
   future[["state"]] <- "finished"

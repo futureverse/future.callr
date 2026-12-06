@@ -4,6 +4,48 @@
 
 ### Bug Fixes
 
+- Interrupting a `callr` future whose worker process had already exited
+  signaled its raw PID unconditionally via
+  [`tools::pskill()`](https://rdrr.io/r/tools/pskill.html), risking
+  signaling an unrelated process if the OS had reused the PID. It now
+  checks `process$is_alive()` and terminates via `process$kill()`.
+
+- If [`callr::r_bg()`](https://callr.r-lib.org/reference/r_bg.html)
+  threw an error while launching a `callr` future, the failed future
+  remained registered in the backend’s worker registry, permanently
+  leaking a worker slot.
+
+- Waiting for a `callr` future to finish passed the polling timeout in
+  seconds instead of milliseconds to `processx::process$wait()`, causing
+  busy-spinning for the first ~460 iterations and uncapped timeout
+  overshoots on long waits.
+
+- A `callr` future could deadlock indefinitely if code in the worker
+  (e.g. [`system()`](https://rdrr.io/r/base/system.html),
+  [`system2()`](https://rdrr.io/r/base/system2.html), or compiled
+  C/C++/Fortran code) wrote more than the OS pipe buffer (~64 KiB on
+  Linux, 4 KiB on Windows) to OS-level standard output, because
+  [`callr::r_bg()`](https://callr.r-lib.org/reference/r_bg.html) was
+  launched with an unread `stdout = "|"` pipe.
+
+- [`result()`](https://future.futureverse.org/reference/result.html) on
+  a canceled `callr` future whose worker still produced a `FutureResult`
+  (e.g. `cancel(f, interrupt = FALSE)` or after already collecting the
+  result) returned the `FutureResult` instead of signaling a
+  `FutureCanceledError`.
+
+- `callr` futures still relayed `immediateCondition`s live even when
+  immediate relaying was disabled via
+  `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+- [`result()`](https://future.futureverse.org/reference/result.html) and
+  [`value()`](https://future.futureverse.org/reference/value.html) on a
+  `callr` future silently dropped `immediateCondition`s (such as
+  **progressr** progression updates) that had not already been relayed
+  by a prior
+  [`resolved()`](https://future.futureverse.org/reference/resolved.html)
+  call, and did not record them in `result(f)$conditions`.
+
 - [`result()`](https://future.futureverse.org/reference/result.html) on
   a canceled and interrupted `callr` future signaled a
   `FutureInterruptError` instead of a `FutureCanceledError`.

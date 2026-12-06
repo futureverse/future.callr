@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future.callr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2-9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2-9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,14 @@
 <h2 class="pkg-version" data-toc-text="development version" id="version-development-version">Version (development version)<a class="anchor" aria-label="anchor" href="#version-development-version"></a></h2>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="https://future.futureverse.org/reference/result.html" class="external-link">result()</a></code> on a canceled and interrupted <code>callr</code> future signaled a <code>FutureInterruptError</code> instead of a <code>FutureCanceledError</code>.</p></li>
+<ul><li><p>Interrupting a <code>callr</code> future whose worker process had already exited signaled its raw PID unconditionally via <code><a href="https://rdrr.io/r/tools/pskill.html" class="external-link">tools::pskill()</a></code>, risking signaling an unrelated process if the OS had reused the PID. It now checks <code>process$is_alive()</code> and terminates via <code>process$kill()</code>.</p></li>
+<li><p>If <code><a href="https://callr.r-lib.org/reference/r_bg.html" class="external-link">callr::r_bg()</a></code> threw an error while launching a <code>callr</code> future, the failed future remained registered in the backend’s worker registry, permanently leaking a worker slot.</p></li>
+<li><p>Waiting for a <code>callr</code> future to finish passed the polling timeout in seconds instead of milliseconds to <code>processx::process$wait()</code>, causing busy-spinning for the first ~460 iterations and uncapped timeout overshoots on long waits.</p></li>
+<li><p>A <code>callr</code> future could deadlock indefinitely if code in the worker (e.g. <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>, <code><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2()</a></code>, or compiled C/C++/Fortran code) wrote more than the OS pipe buffer (~64 KiB on Linux, 4 KiB on Windows) to OS-level standard output, because <code><a href="https://callr.r-lib.org/reference/r_bg.html" class="external-link">callr::r_bg()</a></code> was launched with an unread <code>stdout = "|"</code> pipe.</p></li>
+<li><p><code><a href="https://future.futureverse.org/reference/result.html" class="external-link">result()</a></code> on a canceled <code>callr</code> future whose worker still produced a <code>FutureResult</code> (e.g. <code>cancel(f, interrupt = FALSE)</code> or after already collecting the result) returned the <code>FutureResult</code> instead of signaling a <code>FutureCanceledError</code>.</p></li>
+<li><p><code>callr</code> futures still relayed <code>immediateCondition</code>s live even when immediate relaying was disabled via <code>conditions = structure(..., immediateConditionClasses = character(0L))</code>.</p></li>
+<li><p><code><a href="https://future.futureverse.org/reference/result.html" class="external-link">result()</a></code> and <code><a href="https://future.futureverse.org/reference/value.html" class="external-link">value()</a></code> on a <code>callr</code> future silently dropped <code>immediateCondition</code>s (such as <strong>progressr</strong> progression updates) that had not already been relayed by a prior <code><a href="https://future.futureverse.org/reference/resolved.html" class="external-link">resolved()</a></code> call, and did not record them in <code>result(f)$conditions</code>.</p></li>
+<li><p><code><a href="https://future.futureverse.org/reference/result.html" class="external-link">result()</a></code> on a canceled and interrupted <code>callr</code> future signaled a <code>FutureInterruptError</code> instead of a <code>FutureCanceledError</code>.</p></li>
 <li><p>When a <code>callr</code> future failed with a <code>FutureLaunchError</code> (e.g. failing to attach a missing package) or an <code>UnexpectedFutureResultError</code>, its state was left as <code>"running"</code> instead of <code>"failed"</code>.</p></li>
 </ul></div>
 </div>

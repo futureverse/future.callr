@@ -2,6 +2,12 @@
 
 ## Bug Fixes
 
+ * Interrupting a `callr` future whose worker process had already
+   exited signaled its raw PID unconditionally via `tools::pskill()`,
+   risking signaling an unrelated process if the OS had reused the PID.
+   It now checks `process$is_alive()` and terminates via
+   `process$kill()`.
+
  * If `callr::r_bg()` threw an error while launching a `callr` future,
    the failed future remained registered in the backend's worker
    registry, permanently leaking a worker slot.

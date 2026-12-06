@@ -621,8 +621,9 @@ interruptFuture.CallrFutureBackend <- function(backend, future, ...) {
   ## Has interrupts been disabled by user?
   if (!backend[["interrupts"]]) return(future)
   process <- future[["process"]]
-  pid <- process$get_pid()
-  res <- tools::pskill(pid)
+  if (inherits(process, "r_process") && process$is_alive()) {
+    process$kill()
+  }
   future[["state"]] <- "interrupted"
   future
 }

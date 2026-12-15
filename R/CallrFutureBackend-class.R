@@ -39,7 +39,6 @@ CallrFutureBackend <- function(workers = availableCores(), supervise = FALSE, ..
 }
 
 
-#' @importFrom utils packageVersion
 #' @importFrom future run FutureError
 #' @importFrom callr r_bg
 #' @keywords internal

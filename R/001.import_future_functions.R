@@ -39,6 +39,7 @@ mstr <- NULL
 .debug <- NULL
 FutureRegistry <- NULL
 with_stealth_rng <- NULL
+get_namespace_version <- NULL
 
 import_future_functions <- function() {
   assertOwner <<- import_future("assertOwner")
@@ -58,6 +59,15 @@ import_future_functions <- function() {
   hpaste <<- import_future("hpaste")
   commaq <<- import_future("commaq")
 
+  get_namespace_version <<- import_future("get_namespace_version", default = function(pkg) {
+    if (!isNamespaceLoaded(pkg)) {
+      stop(sprintf("Namespace is not loaded: %s", sQuote(pkg)), call. = FALSE)
+    }
+    v <- getNamespaceVersion(pkg)[[1L]]
+    structure(list(as.integer(strsplit(v, "[.-]")[[1L]])),
+              class = c("package_version", "numeric_version"))
+  })
+
   mdebug <<- import_future_debug("mdebug")
   mdebugf <<- import_future_debug("mdebugf")
   mdebug_push <<- import_future_debug("mdebug_push")
@@ -72,7 +82,7 @@ import_future_functions <- function() {
 
   ## WORKAROUND: callr::r_bg() -> ... -> processx:::get_id() updates
   ## the RNG state. This was fixed in processx 3.8.6 (2025-02-21).
-  with_stealth_rng <<- if (packageVersion("processx") >= "3.8.6") {
+  with_stealth_rng <<- if (get_namespace_version("processx") >= "3.8.6") {
     identity
   } else {
     import_future("with_stealth_rng")

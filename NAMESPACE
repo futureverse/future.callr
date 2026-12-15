@@ -30,7 +30,4 @@ importFrom(future,
   stopWorkers
 )
 importFrom(parallelly,availableCores)
-importFrom(utils,
-  capture.output,
-  packageVersion
-)
+importFrom(utils,capture.output)

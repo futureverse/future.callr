@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future.callr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2-9012</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2-9013</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="version-development-version">Version (development version)<a class="anchor" aria-label="anchor" href="#version-development-version"></a></h2>
+<div class="section level3">
+<h3 id="significant-changes-development-version">Significant Changes<a class="anchor" aria-label="anchor" href="#significant-changes-development-version"></a></h3>
+<ul><li>
+<strong>future</strong> is now imported, not attached, when <strong>future.callr</strong> is loaded. Code that relied on <code><a href="https://future.callr.futureverse.org">library(future.callr)</a></code> also attaching <strong>future</strong>, e.g. to call <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan()</a></code> or <code><a href="https://future.futureverse.org/reference/future.html" class="external-link">future()</a></code> unqualified, now needs <code><a href="https://future.futureverse.org" class="external-link">library(future)</a></code> or <code>future::</code> prefixes.</li>
+</ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li><p>Interrupting a <code>callr</code> future whose worker process had already exited signaled its raw PID unconditionally via <code><a href="https://rdrr.io/r/tools/pskill.html" class="external-link">tools::pskill()</a></code>, risking signaling an unrelated process if the OS had reused the PID. It now checks <code>process$is_alive()</code> and terminates via <code>process$kill()</code>.</p></li>

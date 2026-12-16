@@ -1,5 +1,12 @@
 # Version (development version)
 
+## Significant Changes
+
+ * **future** is now imported, not attached, when **future.callr** is
+   loaded. Code that relied on `library(future.callr)` also attaching
+   **future**, e.g. to call `plan()` or `future()` unqualified, now
+   needs `library(future)` or `future::` prefixes.
+
 ## Bug Fixes
 
  * Interrupting a `callr` future whose worker process had already
